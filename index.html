@@ -1144,6 +1144,24 @@ body.pad-open .app{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .dtag.ok{background:rgba(var(--hiRGB),.15);color:var(--hi)}
 .rest-inl.ss{padding:9px 12px}.rest-inl.ss .rl{font-weight:600;font-size:12.5px}
 
+/* ===== ui14: steady keypad, banner, what's new, resume ===== */
+html{touch-action:manipulation}
+.set-in[data-pad]{-webkit-user-select:none;user-select:none;caret-color:transparent;-webkit-tap-highlight-color:transparent}
+.npad-inline .np-v{height:60px;display:flex;align-items:center;justify-content:center;margin:4px 0 8px}
+.npad-inline .np-v.long{height:60px}
+#npad,#npad *{touch-action:manipulation}
+.updbar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 8px);z-index:80;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:18px;background:var(--hi);color:#fff;box-shadow:0 12px 30px -10px rgba(0,0,0,.5);animation:fadeUp .3s ease;cursor:pointer;max-width:560px;margin:0 auto}
+.updbar b{display:block;font-size:14.5px}.updbar small{display:block;font-size:12px;opacity:.85}
+.updbar button{border:0;border-radius:12px;background:#fff;color:#000;font-weight:800;font-size:14px;padding:9px 14px}
+.wn{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--bd)}
+.wn:first-of-type{border-top:0}
+.wn-t{font-weight:750;font-size:14.5px}
+.wn-d{font-size:12.5px;color:var(--t2);margin-top:2px;line-height:1.4}
+.wn .btn{flex-shrink:0}
+.res4{display:block;margin:12px auto 0;font-size:13px}
+.resc{display:flex;align-items:center;gap:12px}
+.resc>svg{width:22px;height:22px;color:var(--hi);flex-shrink:0}
+
 </style>
 </head>
 <body>
@@ -2423,7 +2441,7 @@ const A={
    if(S.settings.autoRest&&date===todayISO()){if(gm&&gm.ss&&!gm.last){toast(`Next: ${gm.next.name}`);}else{const rest=restOf(x)||(gm&&gm.ss?0:90);startRest(rest,i+1<e.sets.length?`${x.name} · set ${i+2}`:gm&&gm.ss&&i+1<(+gm.first.sets||0)?`Round ${i+2}`:'Next exercise');}}
   }else{st.done=false;row.classList.remove('done');}
   save();invalidate();updateRowPR(row,x,date,st);updateTotals(date,day);
-  if(st.done){if(S.settings.askEffort!==false&&st.tag!=='w')showEffort(row,st);if(S.settings.autoScroll!==false)setTimeout(()=>scrollNext(row,x,day),280);}},
+  if(st.done){if((S.settings.askEffort!==false||S.settings.askJoint!==false)&&st.tag!=='w')showEffort(row,st);if(S.settings.autoScroll!==false)setTimeout(()=>scrollNext(row,x,day),280);}},
  addSet:el=>{const date=S.ui.logDate||todayISO();const s=ensureSession(date);const x=logList(date).find(z=>z.id===el.dataset.v);const e=ensureEx(s,x,date);const n=e.count!=null?e.count:Math.max(effSets(x,date),e.sets.length);while(e.sets.length<n)e.sets.push({w:'',r:'',done:false,t:0});e.sets.length=n;e.sets.push({w:'',r:'',done:false,t:0});e.count=e.sets.length;save();render();},
  delSet:el=>{const row=el.closest('.set');removeSet(row.dataset.ex,+row.dataset.i);},
  setMenu:el=>setMenuSheet(el.closest('.set')),
@@ -3431,7 +3449,7 @@ openPad=function(inp){const row=inp.closest('.set');if(!row)return;const date=S.
  const same=!!(UI2.pad&&UI2.pad.row===row&&document.getElementById('npad'));
  UI2.pad={inp,row,x,f:inp.dataset.in,buf:inp.value,fresh:true};
  const p=padHost(row);paintPad();p.classList.add('open');document.body.classList.add('pad-open');
- if(!same)requestAnimationFrame(()=>requestAnimationFrame(()=>{const pr=p.getBoundingClientRect(),rr=row.getBoundingClientRect(),vh=window.innerHeight;let dy=0;if(pr.bottom>vh-10)dy=Math.min(pr.bottom-vh+16,rr.top-64);else if(rr.top<56)dy=rr.top-64;if(dy)window.scrollBy(0,dy);}));};
+ if(!same)requestAnimationFrame(()=>requestAnimationFrame(()=>{const pr=p.getBoundingClientRect(),rr=row.getBoundingClientRect(),vh=window.innerHeight;let dy=0;if(pr.bottom>vh-10)dy=Math.min(pr.bottom-vh+16,rr.top-64);else if(rr.top<56)dy=rr.top-64;if(dy)window.scrollBy({top:dy,behavior:'smooth'});}));};
 closePad=function(){const p=document.getElementById('npad');if(p)p.remove();document.body.classList.remove('pad-open');document.querySelectorAll('.set-in.pad-on').forEach(z=>z.classList.remove('pad-on'));UI2.pad=null;};
 function padEl(){return document.getElementById('npad')||document.createElement('div');}
 /* tap anywhere else closes it (other weight/reps boxes just move it) */
@@ -4062,8 +4080,8 @@ function toggleJoint(st,k){st.j=st.j||[];const on=!st.j.includes(k);st.j=on?st.j
 function markJointRows(){const date=S.ui.logDate||todayISO();const s=S.sessions[date];document.querySelectorAll('.set[data-ex][data-i]').forEach(r=>{const e=s&&s.ex[r.dataset.ex];const st=e&&e.sets[+r.dataset.i];r.classList.toggle('jflag',!!(st&&st.j&&st.j.length));});}
 {const r0=render;render=function(){const o=r0.apply(this,arguments);try{markJointRows();}catch(e){}return o;};}
 /* quick tag right after a set: second strip under "Reps left?" */
-{const se=showEffort;showEffort=function(row,st){se(row,st);const d=document.querySelector('.effort');if(!d)return;
- d.insertAdjacentHTML('afterend',`<div class="effort jnt" data-ex="${d.dataset.ex}" data-i="${d.dataset.i}"><span>Hurt?</span>${JOINTS.map(([k,l])=>`<button data-act="jointSet" data-v="${k}" class="${(st.j||[]).includes(k)?'on':''}">${k==='back'?'Back':l}</button>`).join('')}</div>`);
+{const se=showEffort;showEffort=function(row,st){if(S.settings.askEffort!==false)se(row,st);else document.querySelectorAll('.effort').forEach(z=>z.remove());if(S.settings.askJoint===false)return;const d=document.querySelector('.effort')||row;
+ d.insertAdjacentHTML('afterend',`<div class="effort jnt" data-ex="${row.dataset.ex}" data-i="${row.dataset.i}"><span>Hurt?</span>${JOINTS.map(([k,l])=>`<button data-act="jointSet" data-v="${k}" class="${(st.j||[]).includes(k)?'on':''}">${k==='back'?'Back':l}</button>`).join('')}</div>`);
  const j=d.nextElementSibling;clearTimeout(showEffort.tj);showEffort.tj=setTimeout(()=>{if(j.isConnected)j.remove();},12000);};}
 A.jointSet=el=>{const strip=el.closest('.effort');const date=S.ui.logDate||todayISO();const s=S.sessions[date];const e=s&&s.ex[strip.dataset.ex];if(!e)return;const st=e.sets[+strip.dataset.i];if(!st)return;
  const on=toggleJoint(st,el.dataset.v);el.classList.toggle('on',on);save();invalidate();markJointRows();clearTimeout(showEffort.tj);showEffort.tj=setTimeout(()=>{if(strip.isConnected)strip.remove();},6000);
@@ -4127,7 +4145,7 @@ function stallFix(name){const h=history()[hkey(name)];if(!h||!h.list.length)retu
 
 /* ---------- auto warm-up for the first big lift ---------- */
 const WU_RE=/squat|deadlift|bench press|incline barbell|military press|push press|romanian|hip thrust|barbell row|pendlay|rack pull|flat db press|incline db press|leg press|good morning|close-grip/i;
-function wuPlan(x,date){if(date!==todayISO())return null;if((S.ui.wuSkip||{})[date+x.id])return null;if(!WU_RE.test(x.name)||/goblet|sissy|split|calf/i.test(x.name))return null;
+function wuPlan(x,date){if(date!==todayISO()||S.settings.wuSuggest===false)return null;if((S.ui.wuSkip||{})[date+x.id])return null;if(!WU_RE.test(x.name)||/goblet|sissy|split|calf/i.test(x.name))return null;
  const s=S.sessions[date];const e=s&&s.ex[x.id];if(e&&(e.sets||[]).some(z=>z.done||z.tag==='w'))return null;
  const L=logList(date);const first=L.find(z=>WU_RE.test(z.name)&&!/goblet|sissy|split|calf/i.test(z.name));if(!first||first.id!==x.id)return null;
  let T=0;try{const sg=suggestNext(x,date);T=(sg&&sg.w)||0;}catch(err){}if(!T){const last=lastBefore(x.name,date);T=last&&last.top.w||0;}if(!(T>0))return null;
@@ -4303,6 +4321,63 @@ A.volMuscle=el=>{const m=el.dataset.v;const ws=weekStart(todayISO());const W=vol
 {const lc=logCard;logCard=function(x,date,s,gm){let h=lc(x,date,s,gm);try{const i=h.lastIndexOf('<div class="sets-h">');if(i<0)return h;let add='';
   if(volOn()&&!x.today){const d=volDelta(date)[x.id]||0;if(d){const W=volWeek(weekStart(date));const m=(x.prim||[]).find(z=>W&&W.lvl&&volEff(weekStart(date))[z]);add+=`<div class="vtag ${d>0?'up':'dn'}">${d>0?`+${d} set${d>1?'s':''} this week`:`${d} set this week`}${m?` · ${esc(mName(m))} ${d>0?'ramp':'making room'}`:''}</div>`;}}
   add+=restRow(x,gm);h=h.slice(0,i)+add+h.slice(i);}catch(e){}return h;};}
+
+/* ================= ui14: steady keypad, workout settings, resume, update banner, what's new ================= */
+const APP_VER='2026.12.17';
+const DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+
+/* ---------- keypad boxes never take focus: stops iOS from scrolling or zooming as you type ---------- */
+(()=>{let sx=0,sy=0,tgt=null,moved=false;
+ document.addEventListener('touchstart',e=>{const i=e.target.closest&&e.target.closest('input.set-in[data-pad]');tgt=i;moved=false;if(i&&e.touches[0]){sx=e.touches[0].clientX;sy=e.touches[0].clientY;}},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{if(!tgt||!e.touches[0])return;if(Math.abs(e.touches[0].clientX-sx)>8||Math.abs(e.touches[0].clientY-sy)>8)moved=true;},{passive:true,capture:true});
+ document.addEventListener('touchend',e=>{const i=tgt;tgt=null;if(!i||moved)return;if(e.cancelable)e.preventDefault();openPad(i);},{passive:false,capture:true});
+ document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input.set-in[data-pad]'))t.blur();},true);})();
+{const lc=logCard;logCard=function(x,date,s,gm){return lc(x,date,s,gm).replace(/data-pad="1"/g,'data-pad="1" tabindex="-1"');};}
+
+/* ---------- workout settings, right in Train ---------- */
+A.wset=()=>{const st=S.settings;const on=(k,def)=>def?st[k]!==false:!!st[k];
+ const row=(ic,t,sub,k,def)=>`<div class="lrow"><div class="ic">${ic}</div><div class="grow"><div style="font-weight:650">${t}</div>${sub?`<div class="dim" style="font-size:12.5px">${sub}</div>`:''}</div><button class="toggle ${on(k,def)?'on':''}" data-ws="${k}" data-def="${def?1:0}" aria-label="${t}"></button></div>`;
+ openSheet('Workout settings',`<div class="card" style="padding:4px 14px">${row(IC.timer,'Auto rest timer','Starts when you log a set','autoRest',0)}${row(IC.bolt,'Timer sound &amp; buzz','','sound',0)}${row(IC.dn,'Jump to the next set','After you log a set','autoScroll',1)}${row(IC.info,'Ask “Reps left?”','Quick 0–4+ tap after each set','askEffort',1)}${row(IC.info,'Ask about joints','Elbow, fingers, shoulder, knee, back','askJoint',1)}${row(IC.up,'Warm-up suggestions','Before your first big lift','wuSuggest',1)}${row(IC.timer,'Keep screen awake','While the workout clock runs','wake',1)}
+  <div class="lrow"><div class="ic">${IC.info}</div><div class="grow" style="font-weight:650">Text size</div><div class="seg" style="width:150px"><button data-act="zoom" data-v="-1">A−</button><button id="zoomV">${Math.round((st.zoom||1)*100)}%</button><button data-act="zoom" data-v="1">A+</button></div></div></div>
+  <p class="dim" style="font-size:12.5px;margin:10px 4px 0">Rest time for each exercise is on its card. The default rest for everything is in Settings.</p>`,
+  sh=>{sh.querySelectorAll('[data-ws]').forEach(b=>b.onclick=()=>{const k=b.dataset.ws,def=b.dataset.def==='1';const cur=def?st[k]!==false:!!st[k];st[k]=!cur;b.classList.toggle('on',st[k]);save();if(k==='wake'&&typeof syncWake==='function')syncWake();});},()=>render());};
+
+/* ---------- resume a finished workout (same day) ---------- */
+A.resumeW=()=>{const t=todayISO();const s=S.sessions[t];if(!s)return;if(s.finishedAt&&s.startedAt)s.startedAt+=Date.now()-s.finishedAt;else if(!s.startedAt)s.startedAt=Date.now();s.done=false;s.finishedAt=null;save();
+ closeSheet();S.ui.tab='train';S.ui.trainList=false;S.ui.trainEx=null;S.ui.logDate=t;window.scrollTo(0,0);render();toast('Workout resumed. The clock picks up where it stopped');};
+{const vt=vToday4;vToday4=function(){let h=vt();try{const s=S.sessions[todayISO()];if(s&&s.done){const k=h.indexOf('<div class="done4">');if(k>=0){const e=h.indexOf('</div></div>',h.indexOf('data-act="todayLog4"',k));if(e>0)h=h.slice(0,e+12)+`<button class="link res4" data-act="resumeW">Forgot something? Resume workout</button>`+h.slice(e+12);}}}catch(err){}return h;};}
+{const vt=vTrain;vTrain=function(){let h=vt();try{const t=todayISO();const s=S.sessions[t];const btn=`<button class="icon-btn sm" data-act="wset" aria-label="Workout settings">${DOTS}</button>`;
+  if(h.includes('class="tr-top"'))h=h.replace('<button class="icon-btn sm" data-act="trainList"',btn+'<button class="icon-btn sm" data-act="trainList"');else h=h.replace('<div class="hdr-r">','<div class="hdr-r">'+btn.replace('icon-btn sm','icon-btn'));
+  if(s&&s.done&&(S.ui.logDate||t)===t){const card=`<div class="card resc">${IC.check}<div class="grow"><div style="font-weight:700">Workout finished</div><div class="dim" style="font-size:12.5px">Forgot an exercise or tapped Finish too early?</div></div><button class="btn btn-sm btn-acc" data-act="resumeW">Resume</button></div>`;const i=h.indexOf('<div class="card');h=i>=0?h.slice(0,i)+card+h.slice(i):card+h;}
+ }catch(err){}return h;};}
+
+/* ---------- "new version ready" banner (only on the hosted app) ---------- */
+(()=>{if(!/^https?:$/.test(location.protocol)||!window.fetch)return;let base=null;const url=location.href.split('#')[0];
+ const head=()=>fetch(url,{method:'HEAD',cache:'no-store'}).then(r=>r.ok?(r.headers.get('etag')||r.headers.get('last-modified')):null).catch(()=>null);
+ head().then(v=>{base=v;});
+ const check=()=>{if(document.hidden||!base)return;head().then(v=>{if(v&&v!==base)showUpd();});};
+ document.addEventListener('visibilitychange',check);setInterval(check,10*60e3);
+ function showUpd(){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.className='updbar';d.innerHTML=`<span class="grow"><b>New version ready</b><small>Tap to load it. Your logs stay.</small></span><button>Refresh</button>`;d.onclick=()=>location.reload();document.body.appendChild(d);}
+ window.__showUpd=showUpd;})();
+
+/* ---------- what's new ---------- */
+const NEWS={v:APP_VER,items:[
+ ['Auto sets','Pick up to 2 lagging muscles. Each week they gain a set when those lifts improve, and other muscles give a little room.','volSetup'],
+ ['Catch up a skipped day','Missed a workout? Today offers it, or tap Change on today’s card to pick any day.','dayChoose'],
+ ['Rest on every exercise','Set the rest with − and + right on the exercise card while you train.','goTrain'],
+ ['Workout settings','The ⋯ button in Train holds the switches you use mid-workout.','wset'],
+ ['Resume a finished workout','Tapped Finish too early? Resume it from Today or Train.',null],
+ ['Honest workout clock','It starts when you tap Begin or log your first set, not when you pick a day.',null],
+ ['Steadier keypad','Typing weight and reps no longer nudges the screen around.',null],
+ ['Update banner','When a new version is up, a Refresh button appears. No more closing the app twice.',null]]};
+function whatsNew(force){if(!force&&S.seenVer===APP_VER)return;if(!force&&!S.seenVer&&!Object.keys(S.sessions||{}).length){S.seenVer=APP_VER;save();return;}
+ openSheet('What’s new',`<p class="muted" style="font-size:13px;margin:-6px 2px 12px">This update · ${esc(NEWS.v)}</p>`+NEWS.items.map(([t,d,a])=>`<div class="wn"><div class="grow"><div class="wn-t">${t}</div><div class="wn-d">${d}</div></div>${a?`<button class="btn btn-sm btn-ghost" data-wn="${a}">Show me</button>`:''}</div>`).join('')+`<button class="btn btn-acc btn-block" data-wn="close" style="margin-top:14px">Got it</button>`,
+  sh=>{sh.onclick=e=>{const b=e.target.closest('[data-wn]');if(!b)return;S.seenVer=APP_VER;save();const a=b.dataset.wn;closeSheet();
+   setTimeout(()=>{if(a==='volSetup'){S.ui.tab='plan';render();A.volSetup();}else if(a==='dayChoose'){S.ui.tab='today';render();A.dayChoose();}else if(a==='goTrain'){S.ui.tab='train';S.ui.trainList=false;render();}else if(a==='wset'){S.ui.tab='train';render();A.wset();}},260);};},
+  ()=>{const sh=$('#sheet');if(sh)sh.onclick=null;if(S.seenVer!==APP_VER){S.seenVer=APP_VER;save();}});}
+A.whatsNewOpen=()=>whatsNew(true);
+{let wn=false;const r0=render;render=function(){const o=r0.apply(this,arguments);if(!wn&&S&&S.sessions){wn=true;setTimeout(()=>{try{if(!document.querySelector('#sheetWrap.open'))whatsNew();}catch(e){}},900);}return o;};}
+{const os=openSettings;openSettings=function(){os();try{const g=document.querySelector('#sheet [data-act="guide"]');const row=g&&g.closest('.lrow')||g;if(row)row.insertAdjacentHTML('afterend',`<div class="lrow" data-act="whatsNewOpen" style="cursor:pointer"><div class="ic">${IC.info}</div><div class="grow">What’s new</div><span class="dim" style="font-size:12px">${APP_VER}</span></div>`);}catch(e){}};}
 
 /* ================= boot ================= */
 (async function boot(){
