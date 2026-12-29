@@ -1143,6 +1143,9 @@ body.pad-open .app{padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .dtag.miss{background:rgba(255,94,84,.15);color:var(--red)}
 .dtag.ok{background:rgba(var(--hiRGB),.15);color:var(--hi)}
 .rest-inl.ss{padding:9px 12px}.rest-inl.ss .rl{font-weight:600;font-size:12.5px}
+.rest-inl .rl>span{min-width:0}
+.rest-inl .ssx{margin:0 0 0 6px;font-size:12.5px;font-weight:700;color:var(--hi);white-space:nowrap;display:inline}
+.rest-inl.ss .ssx{margin-left:auto;padding:4px 6px}
 
 /* ===== ui14: steady keypad, banner, what's new, resume ===== */
 html{touch-action:manipulation}
@@ -1162,6 +1165,51 @@ html{touch-action:manipulation}
 .resc{display:flex;align-items:center;gap:12px}
 .resc>svg{width:22px;height:22px;color:var(--hi);flex-shrink:0}
 
+
+/* ui15: time cap, alarm flash */
+.cap4{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:14px;padding:9px 12px;background:var(--s2);color:var(--t2);font:inherit;font-size:13px;font-weight:600;text-align:left}
+.cap4 svg{width:16px;height:16px;color:var(--hi);flex:none}
+.cap4 b{color:var(--t1);font-weight:700}
+.cap4.over{background:color-mix(in srgb,#E8762E 16%,var(--s2))}
+.cap4.over svg{color:#E8762E}
+.capw{margin:-2px 0 10px}
+.fu4.capl{margin-top:8px}
+.fu4.capl .link{display:inline-flex;align-items:center;gap:5px}
+.fu4.capl .link svg{width:14px;height:14px}
+.fu4.capl .cap4{margin-top:2px}
+.cap-q{font-size:14px;color:var(--t2);font-weight:600;text-align:center;margin:2px 0 6px}
+.cap-m{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:10px}
+.cap-m b{font-size:40px;line-height:1;min-width:120px;text-align:center}
+.cap-m b small{font-size:16px;color:var(--t2);font-weight:600}
+.cap-m .rs-b{width:46px;height:46px;font-size:22px;border:0;border-radius:50%;background:var(--s2);color:var(--t1)}
+.cap-ch{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.cap-ch button{border:0;border-radius:999px;padding:7px 13px;background:var(--s2);color:var(--t1);font:inherit;font-size:14px;font-weight:650}
+.cap-ch button.on{background:var(--acc);color:var(--accInk)}
+.cap-full{text-align:center;font-size:13px;color:var(--t2);margin-bottom:8px}
+.cap-full b{color:var(--t1)}
+.cap-tg{margin-bottom:8px}
+.cap-res{padding:12px 14px}
+.cap-res.ok .cap-r1{display:flex;align-items:center;gap:8px;font-size:14px}
+.cap-res.ok svg{width:18px;height:18px;color:var(--acc)}
+.cap-k{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);font-weight:700;margin-bottom:6px}
+.cap-r{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--s3,rgba(127,127,127,.15))}
+.cap-r:first-of-type{border-top:0}
+.cap-i{flex:none;min-width:34px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;background:var(--s3,var(--s2));color:var(--t1)}
+.cap-i.ss{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--hi)}
+.cap-t{font-size:14px;font-weight:650;line-height:1.25}
+.cap-s{font-size:12.5px;color:var(--t2)}
+.cap-kp{margin-top:6px}
+.cap-ft{margin-top:8px;padding-top:9px;border-top:1px solid var(--s3,rgba(127,127,127,.15));font-size:14px}
+.cap-ft.over{color:#E8762E}
+.cap-row{display:flex;align-items:center;gap:12px;width:100%;border:0;text-align:left;font:inherit;color:var(--t1);padding:12px 14px;margin-bottom:10px}
+.cap-row .ic svg{width:20px;height:20px;color:var(--hi)}
+.cap-row .grow{display:flex;flex-direction:column;gap:2px}
+.cap-row .grow .dim{font-size:12.5px}
+.cap-row>svg{width:16px;height:16px;color:var(--t2)}
+#alFlash{position:fixed;inset:0;pointer-events:none;z-index:9999;background:var(--acc);opacity:0}
+#alFlash.go{animation:alF 1.4s ease-out}
+@keyframes alF{0%{opacity:0}12%{opacity:.5}30%{opacity:0}46%{opacity:.5}64%{opacity:0}80%{opacity:.35}100%{opacity:0}}
+.hap{position:fixed;left:-60px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
 </style>
 </head>
 <body>
@@ -2295,7 +2343,7 @@ function showEffort(row,st){document.querySelectorAll('.effort').forEach(z=>z.re
  d.innerHTML=`<span>Reps left?</span>${[0,1,2,3,4].map(v=>`<button data-act="rirSet" data-v="${v}" class="${st.rir!==''&&st.rir!=null&&+st.rir===v?'on':''}">${v===4?'4+':v}</button>`).join('')}`;
  row.after(d);clearTimeout(showEffort.t);showEffort.t=setTimeout(()=>{if(d.isConnected)d.remove();},12000);}
 function scrollNext(row,x,day){
- const card=row.closest('.lex');if(!card)return;const gm=groupMap(day.ex)[x.id];const i=+row.dataset.i;let target=null;
+ const card=row.closest('.lex');if(!card)return;const gm=groupMap(logList(S.ui.logDate||todayISO()))[x.id];const i=+row.dataset.i;let target=null;
  if(gm&&gm.ss&&!gm.last&&gm.next){const c=document.querySelector(`.lex[data-card="${gm.next.id}"]`);if(c)target=c.querySelector(`.set[data-i="${i}"]:not(.done)`)||c.querySelector('.set:not(.done)');}
  else if(gm&&gm.ss&&gm.last){const c=document.querySelector(`.lex[data-card="${gm.first.id}"]`);if(c)target=c.querySelector(`.set[data-i="${i+1}"]:not(.done)`);}
  if(!target)target=card.querySelector('.set:not(.done)');
@@ -2437,7 +2485,7 @@ const A={
   if(!st.done){if(st.r===''&&rIn.placeholder&&/^\d+$/.test(rIn.placeholder)){st.r=rIn.placeholder;rIn.value=st.r;}if(st.w===''&&wIn.placeholder&&/^[\d.]+$/.test(wIn.placeholder)){st.w=wIn.placeholder;wIn.value=st.w;}
    if(!(+st.r>0)){toast('Enter reps first');rIn.focus();return;}
    st.done=true;if(!st.t)st.t=setTime(date);if(date===todayISO()){const first=!Object.values(s.ex).some(e=>(e.sets||[]).some(z=>z.done&&z!==st));if(!s.startedAt)s.startedAt=Date.now();else if(first&&Date.now()-s.startedAt>45*60e3)s.startedAt=Date.now()-2*60e3;}row.classList.add('done');
-   const gm=groupMap(day.ex)[x.id];
+   const gm=groupMap(logList(S.ui.logDate||todayISO()))[x.id];
    if(S.settings.autoRest&&date===todayISO()){if(gm&&gm.ss&&!gm.last){toast(`Next: ${gm.next.name}`);}else{const rest=restOf(x)||(gm&&gm.ss?0:90);startRest(rest,i+1<e.sets.length?`${x.name} · set ${i+2}`:gm&&gm.ss&&i+1<(+gm.first.sets||0)?`Round ${i+2}`:'Next exercise');}}
   }else{st.done=false;row.classList.remove('done');}
   save();invalidate();updateRowPR(row,x,date,st);updateTotals(date,day);
@@ -3272,7 +3320,7 @@ function trainList(){let h=vLog();h=h.replace(/<button class="icon-btn" data-act
 function trainReady(day){const t=todayISO(),L=logList(t),st=dayStats(day),mus=dayMuscles(day),x=L[0];
  let h=`<div class="hdr"><div><div class="eyebrow">${st.n} exercises · ${st.min} min</div><div class="h1">${esc(day.title)}</div></div><div class="hdr-r">${btnTimer}</div></div>`;
  h+=x&&DEMO[x.name]?`<div class="tr-stage">${demoHTML(x.name,x.prim||[],x.sec||[])}</div>`:`<div class="tr-mini">${miniPair(mus.prim,mus.sec)}</div>`;
- const gm=groupMap(L);h+=`<div class="card rd4">${L.map((z,i)=>{const a=aimOf(z,t);const g=gm[z.id];return`<div class="rd4-r ${g&&g.ss?'ss':''}"><span class="rd4-n">${i+1}</span><div class="grow"><div class="rd4-t">${esc(z.name)}</div><div class="sub4 sm">${effSets(z,t)} × ${esc(z.reps)}${g&&g.ss?` · superset ${esc(g.ss)}`:''}</div></div><span class="rd4-a disp">${a?aimTxt(a):''}</span></div>`;}).join('')}</div>`;
+ const gm=groupMap(L);h+=`<div class="card rd4">${L.map((z,i)=>{const a=aimOf(z,t);const g=gm[z.id];return`<div class="rd4-r ${g&&g.ss?'ss':''}"><span class="rd4-n">${i+1}</span><div class="grow"><div class="rd4-t">${esc(z.name)}</div><div class="sub4 sm">${capShown(z,t)} × ${esc(z.reps)}${g&&g.ss?` · superset ${esc(g.ss)}`:''}</div></div><span class="rd4-a disp">${a?aimTxt(a):''}</span></div>`;}).join('')}</div>`;
  h+=`<div class="stk4"><button class="cta4" data-act="startToday">Begin ${ARW}</button></div><div class="fu4"><button class="link" data-act="todayLog4">Open full log</button> · <button class="link" data-act="logCal">Log a past day</button></div>`;return h;}
 function trainCta(x,t,s){const L=logList(t);const nx=nextSet(t);
  if(!nx)return`<button class="cta4" data-act="finish">Finish workout ${ARW}</button>`;
@@ -3289,7 +3337,7 @@ function trainFocus(){const t=todayISO(),s=S.sessions[t],L=logList(t),gm=groupMa
  h+=`<div class="tr-segs">${L.map((z,j)=>`<button class="${j===i?'cur':''} ${exComplete(z,s,t)?'ok':''}" data-act="trainGo" data-v="${z.id}" aria-label="${esc(z.name)}"></button>`).join('')}</div>`;
  h+=DEMO[x.name]?`<div class="tr-stage">${demoHTML(x.name,x.prim||[],x.sec||[])}</div>`:`<div class="tr-mini">${miniPair(x.prim||[],x.sec||[])}</div>`;
  h+=`<div class="tr-nrow"><button class="tr-ar" data-act="trainStep" data-v="-1" ${i===0?'disabled':''} aria-label="Previous exercise">${ICF.l}</button><h2 class="tr-n disp">${esc(x.name)}</h2><button class="tr-ar" data-act="trainStep" data-v="1" ${i===L.length-1?'disabled':''} aria-label="Next exercise">${ICF.r}</button></div>`;
- h+=`<div class="tr-m">${effSets(x,t)} × ${esc(x.reps)}${partner?` · then ${esc(partner.name)}`:restOf(x)?` · ${fmtRest(restOf(x))} rest`:''}</div>`;
+ h+=`<div class="tr-m">${capShown(x,t)} × ${esc(x.reps)}${partner?` · then ${esc(partner.name)}`:restOf(x)?` · ${fmtRest(restOf(x))} rest`:''}</div>`;
  h+=`<div class="trn">${card}</div><div id="trCta">${trainCta(x,t,s)}</div>`;
  h+=`<div class="fu4">${nextEx&&nextEx.id!==x.id?`<button class="link" data-act="trainGo" data-v="${nextEx.id}">${partner&&partner.id===nextEx.id?'Then':'Next'} · ${esc(nextEx.name)} ›</button>`:`<button class="link" data-act="finish">Finish workout</button>`}</div>`;
  return h;}
@@ -4212,7 +4260,7 @@ A.dayChoose=()=>{const t=todayISO();const s=S.sessions[t];const cur=s?s.day:plan
    const ss=S.sessions[t];if(ss&&ss.day!==k&&sessionTrained(ss)){confirmSheet('Switch today’s workout?',`Today already has sets logged for <b>${esc(ss.title)}</b>. They stay in your history.`,'Switch').then(ok=>ok&&go());}else go();};},()=>{$('#sheet').onclick=null;});};
 
 /* ---------- rest time right inside the workout ---------- */
-function restRow(x,gm){if(gm&&gm.ss&&!gm.last&&gm.next)return`<div class="rest-inl ss"><span class="rl">${IC.timer}Superset · straight to ${esc(gm.next.name)}, rest comes after it</span></div>`;const r=restOf(x)||0;return`<div class="rest-inl" data-ex="${x.id}"><span class="rl">${IC.timer}${gm&&gm.ss?'Rest after the pair':'Rest after each set'}</span><button class="rs-b" data-act="restStep" data-v="${x.id}" data-d="-15" aria-label="15 seconds less">−</button><b class="num rs-v">${r?fmtClock(r*1000):'Off'}</b><button class="rs-b" data-act="restStep" data-v="${x.id}" data-d="15" aria-label="15 seconds more">+</button></div>`;}
+function restRow(x,gm){const ux=`<button class="link ssx" data-act="ssUnpair" data-v="${x.id}">Unpair</button>`;if(gm&&gm.ss&&!gm.last&&gm.next)return`<div class="rest-inl ss"><span class="rl">${IC.timer}<span>Superset · straight to ${esc(gm.next.name)}, rest comes after it</span></span>${ux}</div>`;const r=restOf(x)||0;return`<div class="rest-inl" data-ex="${x.id}"><span class="rl">${IC.timer}<span>${gm&&gm.ss?`Rest after the pair ${ux}`:'Rest after each set'}</span></span><button class="rs-b" data-act="restStep" data-v="${x.id}" data-d="-15" aria-label="15 seconds less">−</button><b class="num rs-v">${r?fmtClock(r*1000):'Off'}</b><button class="rs-b" data-act="restStep" data-v="${x.id}" data-d="15" aria-label="15 seconds more">+</button></div>`;}
 A.restStep=el=>{const date=S.ui.logDate||todayISO();const x=logList(date).find(z=>z.id===el.dataset.v);if(!x)return;const cur=restOf(x)||0;const nv=Math.max(0,Math.min(600,Math.round((cur+ +el.dataset.d)/15)*15));
  S.restOv=S.restOv||{};S.restOv[hkey(x.name)]=nv;save();document.querySelectorAll(`.rest-inl[data-ex="${x.id}"] .rs-v`).forEach(b=>b.textContent=nv?fmtClock(nv*1000):'Off');};
 
@@ -4320,10 +4368,17 @@ A.volMuscle=el=>{const m=el.dataset.v;const ws=weekStart(todayISO());const W=vol
 /* ---------- workout card: rest control + this week's set change ---------- */
 {const lc=logCard;logCard=function(x,date,s,gm){let h=lc(x,date,s,gm);try{const i=h.lastIndexOf('<div class="sets-h">');if(i<0)return h;let add='';
   if(volOn()&&!x.today){const d=volDelta(date)[x.id]||0;if(d){const W=volWeek(weekStart(date));const m=(x.prim||[]).find(z=>W&&W.lvl&&volEff(weekStart(date))[z]);add+=`<div class="vtag ${d>0?'up':'dn'}">${d>0?`+${d} set${d>1?'s':''} this week`:`${d} set this week`}${m?` · ${esc(mName(m))} ${d>0?'ramp':'making room'}`:''}</div>`;}}
-  add+=restRow(x,gm);h=h.slice(0,i)+add+h.slice(i);}catch(e){}return h;};}
+  add+=restRow(x,gm&&gm[x.id]&&gm[x.id].first?gm[x.id]:gm);h=h.slice(0,i)+add+h.slice(i);}catch(e){}return h;};}
+
+/* ---------- split a superset from the workout card (changes the plan; Undo in the toast) ---------- */
+A.ssUnpair=el=>{const id=el.dataset.v;const date=S.ui.logDate||todayISO();const s=S.sessions[date];const dk=s?s.day:plannedKey(date);const day=dayOf(dk);if(!day)return;
+ const g=groupEx(day.ex).find(gg=>gg.items.some(z=>z.id===id));if(!g||!g.ss||g.items.length<2){toast('Not in a superset');return;}
+ snapshot();const last=g.items[g.items.length-1];const r=(S.restOv&&S.restOv[hkey(last.name)])||+last.rest||90;
+ g.items.forEach(z=>{z.ss=null;if(!(+z.rest>0))z.rest=r;});S.plan.preset='custom';save();invalidate();render();
+ toast('Unpaired · rest after each exercise',true);};
 
 /* ================= ui14: steady keypad, workout settings, resume, update banner, what's new ================= */
-const APP_VER='2026.12.17';
+const APP_VER='2026.12.29';
 const DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 
 /* ---------- keypad boxes never take focus: stops iOS from scrolling or zooming as you type ---------- */
@@ -4361,7 +4416,7 @@ A.resumeW=()=>{const t=todayISO();const s=S.sessions[t];if(!s)return;if(s.finish
  window.__showUpd=showUpd;})();
 
 /* ---------- what's new ---------- */
-const NEWS={v:APP_VER,items:[
+const NEWSV=[{v:'2026.12.17b',items:[['Unpair a superset','Tap Unpair on a superset’s rest line to split it into normal exercises. Undo is in the message that pops up.','goTrain']]},{v:'2026.12.17',items:[
  ['Auto sets','Pick up to 2 lagging muscles. Each week they gain a set when those lifts improve, and other muscles give a little room.','volSetup'],
  ['Catch up a skipped day','Missed a workout? Today offers it, or tap Change on today’s card to pick any day.','dayChoose'],
  ['Rest on every exercise','Set the rest with − and + right on the exercise card while you train.','goTrain'],
@@ -4369,11 +4424,12 @@ const NEWS={v:APP_VER,items:[
  ['Resume a finished workout','Tapped Finish too early? Resume it from Today or Train.',null],
  ['Honest workout clock','It starts when you tap Begin or log your first set, not when you pick a day.',null],
  ['Steadier keypad','Typing weight and reps no longer nudges the screen around.',null],
- ['Update banner','When a new version is up, a Refresh button appears. No more closing the app twice.',null]]};
+ ['Update banner','When a new version is up, a Refresh button appears. No more closing the app twice.',null]]}];
 function whatsNew(force){if(!force&&S.seenVer===APP_VER)return;if(!force&&!S.seenVer&&!Object.keys(S.sessions||{}).length){S.seenVer=APP_VER;save();return;}
- openSheet('What’s new',`<p class="muted" style="font-size:13px;margin:-6px 2px 12px">This update · ${esc(NEWS.v)}</p>`+NEWS.items.map(([t,d,a])=>`<div class="wn"><div class="grow"><div class="wn-t">${t}</div><div class="wn-d">${d}</div></div>${a?`<button class="btn btn-sm btn-ghost" data-wn="${a}">Show me</button>`:''}</div>`).join('')+`<button class="btn btn-acc btn-block" data-wn="close" style="margin-top:14px">Got it</button>`,
+ const vs=force||!S.seenVer?NEWSV:NEWSV.filter(n=>n.v>S.seenVer);const items=(vs.length?vs:NEWSV.slice(0,1)).flatMap(n=>n.items);
+ openSheet('What’s new',`<p class="muted" style="font-size:13px;margin:-6px 2px 12px">Version ${esc(APP_VER)}</p>`+items.map(([t,d,a])=>`<div class="wn"><div class="grow"><div class="wn-t">${t}</div><div class="wn-d">${d}</div></div>${a?`<button class="btn btn-sm btn-ghost" data-wn="${a}">Show me</button>`:''}</div>`).join('')+`<button class="btn btn-acc btn-block" data-wn="close" style="margin-top:14px">Got it</button>`,
   sh=>{sh.onclick=e=>{const b=e.target.closest('[data-wn]');if(!b)return;S.seenVer=APP_VER;save();const a=b.dataset.wn;closeSheet();
-   setTimeout(()=>{if(a==='volSetup'){S.ui.tab='plan';render();A.volSetup();}else if(a==='dayChoose'){S.ui.tab='today';render();A.dayChoose();}else if(a==='goTrain'){S.ui.tab='train';S.ui.trainList=false;render();}else if(a==='wset'){S.ui.tab='train';render();A.wset();}},260);};},
+   setTimeout(()=>{if(a==='volSetup'){S.ui.tab='plan';render();A.volSetup();}else if(a==='dayChoose'){S.ui.tab='today';render();A.dayChoose();}else if(a==='goTrain'){S.ui.tab='train';S.ui.trainList=false;render();}else if(a==='wset'){S.ui.tab='train';render();A.wset();}else if(a==='capOpen'){S.ui.tab='today';render();A.capOpen();}},260);};},
   ()=>{const sh=$('#sheet');if(sh)sh.onclick=null;if(S.seenVer!==APP_VER){S.seenVer=APP_VER;save();}});}
 A.whatsNewOpen=()=>whatsNew(true);
 {let wn=false;const r0=render;render=function(){const o=r0.apply(this,arguments);if(!wn&&S&&S.sessions){wn=true;setTimeout(()=>{try{if(!document.querySelector('#sheetWrap.open'))whatsNew();}catch(e){}},900);}return o;};}
@@ -4388,6 +4444,150 @@ A.whatsNewOpen=()=>whatsNew(true);
  else{await flush();}
  migratePlan();migratePlan2();applyZoom();applyTheme();render();restoreTimers();
 })();
+
+/* ================= ui15: pair from the workout, time cap, rest alarm that rings ================= */
+const LL0=logList,RO0=restOf;
+/* today-only supersets (time cap, extras) live on the session: s.ssOv[id]=letter, rest after the pair in s.rOv[id] */
+logList=function(date){const L=LL0(date);const s=S.sessions[date];const o=s&&s.ssOv;if(!o)return L;return L.map(x=>o[x.id]?Object.assign({},x,{ss:o[x.id]}):x);};
+restOf=function(x){try{const s=S.sessions[todayISO()];if(x&&s&&s.rOv&&s.rOv[x.id]!=null&&!s.done)return +s.rOv[x.id];}catch(e){}return RO0(x);};
+{const rs=A.restStep;A.restStep=el=>{const t=S.ui.logDate||todayISO();const s=S.sessions[t];const id=el.dataset.v;
+ if(s&&s.rOv&&s.rOv[id]!=null&&t===todayISO()){const nv=Math.max(0,Math.min(600,Math.round((+s.rOv[id]+ +el.dataset.d)/15)*15));s.rOv[id]=nv;save();document.querySelectorAll(`.rest-inl[data-ex="${id}"] .rs-v`).forEach(b=>b.textContent=nv?fmtClock(nv*1000):'Off');return;}
+ rs(el);};}
+function ssFree(list){const u=new Set(list.map(x=>x.ss).filter(Boolean));return 'ABCDEFGHJK'.split('').find(l=>!u.has(l))||'Z';}
+const hm=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
+/* ---------- Pair with next (from the workout card) ---------- */
+{const rr=restRow;restRow=function(x,gm){let h=rr(x,gm);try{if(gm&&gm.ss)return h;const t=S.ui.logDate||todayISO();if(t!==todayISO())return h;const s=S.sessions[t];if(s&&s.done)return h;
+  const L=logList(t);const i=L.findIndex(z=>z.id===x.id);const b=L[i+1];if(i<0||!b)return h;const G=groupMap(L);if(G[b.id]&&G[b.id].ss)return h;
+  h=h.replace('<span>Rest after each set</span>',`<span>Rest after each set <button class="link ssx" data-act="ssPair" data-v="${x.id}">Pair with next</button></span>`);}catch(e){}return h;};}
+A.ssPair=el=>{const id=el.dataset.v;const t=S.ui.logDate||todayISO();const s=S.sessions[t];const L=logList(t);const i=L.findIndex(z=>z.id===id);const a=L[i],b=L[i+1];
+ if(!a||!b){toast('Nothing after this to pair with');return;}const G=groupMap(L);if(G[a.id].ss||G[b.id].ss){toast('Already in a superset');return;}
+ snapshot();const r=restOf(b)||restOf(a)||90;
+ if(a.today||b.today){const S2=ensureSession(t);const l=ssFree(L);S2.ssOv=S2.ssOv||{};S2.rOv=S2.rOv||{};S2.ssOv[a.id]=S2.ssOv[b.id]=l;S2.rOv[b.id]=r;}
+ else{const day=dayOf(s?s.day:plannedKey(t));const pa=day.ex.find(z=>z.id===a.id),pb=day.ex.find(z=>z.id===b.id);if(!pa||!pb)return;const l=ssFree(day.ex);pa.ss=pb.ss=l;if(!(+pb.rest>0))pb.rest=r;S.plan.preset='custom';}
+ save();invalidate();render();toast(`Paired · ${fmtClock(r*1000)} rest after both`,true);};
+{const u0=A.ssUnpair;A.ssUnpair=el=>{const id=el.dataset.v;const t=S.ui.logDate||todayISO();const s=S.sessions[t];
+ if(s&&s.ssOv){const g=groupEx(logList(t)).find(gg=>gg.items.some(z=>z.id===id));if(g&&g.ss&&g.items.some(z=>s.ssOv[z.id])){snapshot();g.items.forEach(z=>{delete s.ssOv[z.id];if(s.rOv)delete s.rOv[z.id];});
+   if(s.cap&&s.cap.pairs)s.cap.pairs=s.cap.pairs.filter(p=>!p.some(q=>g.items.some(z=>z.id===q)));save();invalidate();render();toast('Unpaired for today',true);return;}}
+ u0(el);};}
+
+/* ---------- Time cap: fit today into the time you have ---------- */
+const CAP_SET=45,CAP_SW=15,CAP_SETUP=40;
+function capItems(t,raw){const s=S.sessions[t];const c=raw&&s&&s.cap;const inCap=id=>!!(c&&c.pairs&&c.pairs.some(p=>p.includes(id)));
+ const L=logList(t),L0=c?LL0(t):null;
+ return L.map(x0=>{let x=x0;if(inCap(x0.id)){const o=L0.find(z=>z.id===x0.id);x=Object.assign({},x0,{ss:o?o.ss:null});}
+  const e=s&&s.ex[x.id];const n=s?exCount(x,s,t):effSets(x,t);const wd=!!(e&&e.sets.some(z=>z.done&&z.tag!=='w'));let w=0,wu=0,dn=0;
+  for(let i=0;i<n;i++){const st=e&&e.sets[i];if(st&&st.done){if(st.tag!=='w')dn++;continue;}if(st&&st.tag==='w'){if(!wd)wu++;continue;}w++;}
+  if(c&&c.trims&&c.trims[x.id])w+=c.trims[x.id];
+  const rest=(inCap(x.id)?RO0(x):restOf(x))||90;return{x,w,wu,dn,rest};});}
+function capSec(items,plan){plan=plan||{};const tr=plan.trim||{},pr=plan.pair||{};
+ const L=items.map(z=>Object.assign({},z,{ss:pr[z.x.id]||z.x.ss||null,v:!!pr[z.x.id],w:Math.max(0,z.w-(tr[z.x.id]||0))}));
+ const G=[];L.forEach(z=>{const p=G[G.length-1];if(z.ss&&p&&p.ss===z.ss)p.items.push(z);else G.push({ss:z.ss,items:[z]});});
+ let sec=0,last=0;
+ G.forEach(g=>{const it=g.items;if(!it.some(z=>z.w||z.wu))return;
+  it.forEach(z=>{if(z.wu)sec+=z.wu*65;if(!z.dn&&(z.w||z.wu))sec+=CAP_SETUP;});
+  if(g.ss&&it.length>1){const R=Math.max(...it.map(z=>z.w));const rr=it.some(z=>z.v)?Math.max(...it.map(z=>z.rest)):it[it.length-1].rest;
+   for(let r=0;r<R;r++){it.forEach(z=>{if(r<z.w)sec+=CAP_SET+CAP_SW;});sec+=rr;last=rr;}}
+  else it.forEach(z=>{for(let k=0;k<z.w;k++){sec+=CAP_SET+z.rest;last=z.rest;}});});
+ sec-=last;if(T.rest)sec+=Math.max(0,(T.rest.end-Date.now())/1000);return Math.max(0,Math.round(sec));}
+function capPairOK(a,b){const A_=a.x,B_=b.x;if(!a.w||!b.w||a.dn||b.dn)return false;if(a.rest>=150||b.rest>=150)return false;
+ const pa=A_.prim||[],pb=B_.prim||[],aa=pa.concat(A_.sec||[]),bb=pb.concat(B_.sec||[]);if(pa.some(m=>bb.includes(m))||pb.some(m=>aa.includes(m)))return false;
+ const bar=x=>gearReq(x.name).some(r=>r.split('|')[0]==='barbell');if(bar(A_)&&bar(B_))return false;return true;}
+function capPlan(t,capS,usePairs){const items=capItems(t,true);const prio=new Set((S.vol&&S.vol.on&&S.vol.prio)||[]);const plan={trim:{},pair:{}};
+ const full=capSec(items);let est=full;const out={plan,full,items,pairs:[]};
+ if(full>capS&&usePairs){const used=new Set(items.map(z=>z.x.ss).filter(Boolean));
+  for(let i=0;i<items.length-1&&est>capS;i++){const a=items[i],b=items[i+1];if(a.x.ss||b.x.ss||!capPairOK(a,b))continue;
+   const l='ABCDEFGHJK'.split('').find(q=>!used.has(q));if(!l)break;const p2=Object.assign({},plan.pair,{[a.x.id]:l,[b.x.id]:l});const e2=capSec(items,{trim:plan.trim,pair:p2});
+   if(est-e2>=45){plan.pair=p2;used.add(l);out.pairs.push({a:a.x,b:b.x,l,save:est-e2,rest:Math.max(a.rest,b.rest)});est=e2;i++;}}}
+ const isP=x=>(x.prim||[]).some(m=>prio.has(m));
+ if(est>capS){const passes=[[z=>!isP(z.x),2],[z=>!isP(z.x),1],[z=>isP(z.x),2],[z=>isP(z.x),1]];
+  outer:for(const[ok,fl]of passes){let moved=true;while(moved){moved=false;for(let i=items.length-1;i>=0;i--){const z=items[i];if(!ok(z))continue;const left=z.w-(plan.trim[z.x.id]||0);if(left<=fl)continue;
+     plan.trim[z.x.id]=(plan.trim[z.x.id]||0)+1;moved=true;est=capSec(items,plan);if(est<=capS)break outer;}}}}
+ out.est=est;out.fits=est<=capS;out.kept=items.filter(z=>isP(z.x)&&z.w&&!plan.trim[z.x.id]).map(z=>z.x);return out;}
+function capClear(t,user){const s=S.sessions[t];if(!s||!s.cap)return;if(user)snapshot();const c=s.cap;
+ Object.entries(c.trims||{}).forEach(([id,k])=>{const e=s.ex[id];if(!e)return;for(let j=0;j<k;j++)e.sets.push({w:'',r:'',done:false,t:0});const p=c.prev&&c.prev[id];if(p&&p.count==null)delete e.count;else e.count=e.sets.length;});
+ (c.pairs||[]).forEach(p=>p.forEach(id=>{if(s.ssOv)delete s.ssOv[id];if(s.rOv)delete s.rOv[id];}));delete s.cap;
+ if(user){save();invalidate();closeSheet();render();toast('Time cap removed',true);}}
+function capApply(t,min,usePairs){snapshot();capClear(t,false);const P=capPlan(t,min*60,usePairs);const s=ensureSession(t);const until=Date.now()+min*60e3;
+ const c=s.cap={min,until,trims:{},prev:{},pairs:[]};const L=logList(t);
+ Object.entries(P.plan.trim).forEach(([id,k])=>{const x=L.find(z=>z.id===id);if(!x||!k)return;const e=ensureEx(s,x,t);const n=exCount(x,s,t);while(e.sets.length<n)e.sets.push({w:'',r:'',done:false,t:0});e.sets.length=n;
+  c.prev[id]={count:e.count!=null?e.count:null};let cut=0;for(let j=e.sets.length-1;j>=0&&cut<k;j--){const st=e.sets[j];if(st.tag||st.done||st.w!==''||st.r!=='')continue;e.sets.splice(j,1);cut++;}
+  if(cut){e.count=e.sets.length;e.vs=effSets(x,t);c.trims[id]=cut;}});
+ if(P.pairs.length){s.ssOv=s.ssOv||{};s.rOv=s.rOv||{};P.pairs.forEach(p=>{s.ssOv[p.a.id]=s.ssOv[p.b.id]=p.l;s.rOv[p.b.id]=p.rest;c.pairs.push([p.a.id,p.b.id]);});}
+ save();invalidate();closeSheet();render();
+ toast(P.fits?`Time cap on · done by ${hm(until)}`:`Trimmed · still ~${Math.ceil((P.est-min*60)/60)} min over`,true);}
+function capShown(x,t){const s=S.sessions[t];if(s&&s.cap&&s.cap.trims&&s.cap.trims[x.id]&&s.ex[x.id]){const e=s.ex[x.id];return e.sets.slice(0,exCount(x,s,t)).filter(z=>z.tag!=='w').length;}return effSets(x,t);}
+function capStatus(t){const s=S.sessions[t];if(!s||!s.cap||s.done)return null;const est=capSec(capItems(t,false));const fin=Date.now()+est*1000;const over=(fin-s.cap.until)/60e3;return{fin,over,until:s.cap.until};}
+function capChip(t){const st=capStatus(t);if(!st)return'';return`<button class="cap4 ${st.over>1?'over':''}" data-act="capOpen">${IC.timer}<span><b>Time cap ${hm(st.until)}</b> · ${st.over>1?`~${Math.ceil(st.over)} min over · tap to trim`:`on pace, done ~${hm(st.fin)}`}</span></button>`;}
+function capBody(t,min,pairs){const s=S.sessions[t];const P=capPlan(t,min*60,pairs);const fin=Date.now()+P.est*1000;const changes=P.pairs.length+Object.keys(P.plan.trim).length;
+ let h=`<div class="cap-q">How long do you have?</div><div class="cap-m"><button class="rs-b" data-cp="d" data-v="-5" aria-label="5 minutes less">−</button><b class="num disp">${min}<small> min</small></b><button class="rs-b" data-cp="d" data-v="5" aria-label="5 minutes more">+</button></div>`;
+ h+=`<div class="cap-ch">${[20,30,40,45,60,75,90].map(m=>`<button class="${m===min?'on':''}" data-cp="m" data-v="${m}">${m}</button>`).join('')}</div>`;
+ h+=`<div class="cap-full">As planned: about <b>${Math.max(1,Math.round(P.full/60))} min</b> left</div>`;
+ h+=`<div class="lrow cap-tg"><div class="grow"><div style="font-weight:650">Use supersets to save time</div><div class="dim" style="font-size:12.5px">Only moves that don’t share muscles or the barbell</div></div><button class="toggle ${pairs?'on':''}" data-cp="pairs" aria-label="Use supersets"></button></div>`;
+ if(!changes)h+=`<div class="card cap-res ok"><div class="cap-r1">${IC.check}<span>It all fits. Done by about <b>${hm(fin)}</b>.</span></div></div>`;
+ else{h+=`<div class="card cap-res"><div class="cap-k">Today only</div>`;
+  P.pairs.forEach(p=>{h+=`<div class="cap-r"><span class="cap-i ss">SS</span><div class="grow"><div class="cap-t">Pair ${esc(p.a.name)} + ${esc(p.b.name)}</div><div class="cap-s">Saves about ${Math.max(1,Math.round(p.save/60))} min · ${fmtClock(p.rest*1000)} rest after both</div></div></div>`;});
+  P.items.forEach(z=>{const k=P.plan.trim[z.x.id];if(!k)return;const tot=z.dn+z.w;h+=`<div class="cap-r"><span class="cap-i">−${k}</span><div class="grow"><div class="cap-t">${esc(z.x.name)}</div><div class="cap-s">${tot} → ${tot-k} set${tot-k===1?'':'s'}</div></div></div>`;});
+  if(P.kept.length)h+=`<div class="cap-s cap-kp">Kept every set: ${P.kept.map(x=>esc(x.name)).join(', ')} (priority muscle)</div>`;
+  h+=`<div class="cap-ft ${P.fits?'':'over'}">${P.fits?`Done by about <b>${hm(fin)}</b>`:`Still about <b>${Math.ceil((P.est-min*60)/60)} min over</b>. Every lift is down to 1 set. Pick more time, or skip the last exercise.`}</div></div>`;}
+ h+=`<p class="dim" style="font-size:12.5px;margin:10px 4px 12px">Your plan stays the same. Sets come off the last exercises first.</p>`;
+ h+=`<button class="btn btn-acc btn-block" data-cp="apply">${changes?'Apply to today':'Set the cap'}</button>`;
+ if(s&&s.cap)h+=`<button class="btn btn-ghost btn-block" data-cp="clear" style="margin-top:8px">Remove time cap</button>`;return h;}
+A.capOpen=()=>{const t=todayISO();const s=S.sessions[t];const day=dayOf(s?s.day:plannedKey(t));
+ if(!day||day.type!=='lift'){toast('Time cap is for lifting days');return;}if(s&&s.done){toast('Today’s workout is finished');return;}
+ const full=capSec(capItems(t,true));let min=s&&s.cap?Math.max(10,Math.floor((s.cap.until-Date.now())/60e3/5)*5):clamp(Math.round((full/60-10)/5)*5,15,90);let pairs=S.settings.capPairs!==false;
+ openSheet('Time cap',`<div id="capB"></div>`,sh=>{const B=$('#capB',sh);const paint=()=>{B.innerHTML=capBody(t,min,pairs);};paint();
+  B.onclick=e=>{const b=e.target.closest('[data-cp]');if(!b)return;const k=b.dataset.cp;
+   if(k==='m')min=+b.dataset.v;else if(k==='d')min=clamp(min+ +b.dataset.v,10,150);else if(k==='pairs'){pairs=!pairs;S.settings.capPairs=pairs;save();}
+   else if(k==='apply'){capApply(t,min,pairs);return;}else if(k==='clear'){capClear(t,true);return;}paint();};});};
+/* show it: Today card, Train ready screen, live workout */
+{const vt=vToday4;vToday4=function(){let h=vt();try{const t=todayISO();const s=S.sessions[t];const day=dayOf(s?s.day:plannedKey(t));if(!day||day.type!=='lift'||(s&&s.done))return h;
+  const add=s&&s.cap?`<div class="fu4 capl">${capChip(t)}</div>`:(!(s&&s.startedAt)?`<div class="fu4 capl"><button class="link" data-act="capOpen">${IC.timer} Short on time?</button></div>`:'');if(!add)return h;
+  const i=h.indexOf('<div class="card s4">');if(i<0)return h;let j=h.indexOf('<div class="card',i+10);if(j<0)return h;j=h.lastIndexOf('</div>',j);if(j<i)return h;h=h.slice(0,j)+add+h.slice(j);}catch(e){}return h;};}
+{const vt=vTrain;vTrain=function(){let h=vt();try{const t=todayISO();const s=S.sessions[t];if(S.ui.logDate&&S.ui.logDate!==t)return h;
+  if(h.includes('class="tr-segs"')){const i=h.indexOf('class="tr-segs"');const j=h.indexOf('</div>',i)+6;const chip=capChip(t);if(chip)h=h.slice(0,j)+`<div class="capw">${chip}</div>`+h.slice(j);
+   else if(capSec(capItems(t,false))>600){const k=h.lastIndexOf('<div class="fu4">');if(k>=0)h+=`<div class="fu4 capl"><button class="link" data-act="capOpen">${IC.timer} Short on time?</button></div>`;}}
+  else if(h.includes('data-act="startToday">Begin')){const k=h.indexOf('<div class="fu4">',h.indexOf('data-act="startToday">Begin'));const chip=capChip(t);const add=chip?`<div class="capw">${chip}</div>`:`<div class="fu4 capl"><button class="link" data-act="capOpen">${IC.timer} Short on time? Set a time cap</button></div>`;if(k>=0)h+=add;}}catch(e){}return h;};}
+/* keep the chip's pace fresh while you train */
+setInterval(()=>{try{const c=document.querySelector('#view .cap4');if(!c||document.querySelector('#sheetWrap.open'))return;const w=document.createElement('div');w.innerHTML=capChip(todayISO());if(w.firstElementChild)c.replaceWith(w.firstElementChild);else c.remove();}catch(e){}},30e3);
+
+/* ---------- rest alarm that rings on iPhone ---------- */
+const AL={el:null,url:null,primed:false,t:0};
+function alWav(){const sr=22050,dur=.7,n=Math.round(sr*dur),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ const tones=[[0,880],[.22,880],[.44,1175]];for(let i=0;i<n;i++){const tt=i/sr;let sm=0;for(const[st,f]of tones){const d=tt-st;if(d>=0&&d<.2){const env=Math.min(1,d/.008)*Math.pow(Math.max(0,1-d/.2),1.3);sm+=Math.sin(2*Math.PI*f*d)*env;}}v.setInt16(44+i*2,Math.max(-1,Math.min(1,sm*.85))*32767,true);}
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));}
+function alSession(type){try{if(navigator.audioSession&&navigator.audioSession.type!==type)navigator.audioSession.type=type;}catch(e){}}
+function alUnlock(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running'){const p=actx.resume();if(p&&p.catch)p.catch(()=>{});const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0);}}catch(e){}
+ if(!AL.primed){try{AL.url=AL.url||alWav();const el=AL.el||(AL.el=new Audio(AL.url));el.preload='auto';el.setAttribute('playsinline','');el.muted=true;AL.primed=true;const p=el.play();
+   if(p&&p.then)p.then(()=>{el.pause();el.currentTime=0;el.muted=false;}).catch(()=>{AL.primed=false;el.muted=false;});else{el.pause();el.muted=false;}}catch(e){AL.primed=false;}}}
+unlockAudio=alUnlock;
+document.addEventListener('touchend',alUnlock,{capture:true,passive:true});document.addEventListener('click',e=>{if(e.isTrusted)alUnlock();},true);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running'){try{actx.resume().catch(()=>{});}catch(e){}}});
+function alWeb(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();[0,.22,.44].forEach((d,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,actx.currentTime+d);g.gain.exponentialRampToValueAtTime(.45,actx.currentTime+d+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d+.18);o.connect(g).connect(actx.destination);o.start(actx.currentTime+d);o.stop(actx.currentTime+d+.2);});}catch(e){}}
+function alFlash(){if(document.hidden||S.settings.flash===false)return;let f=document.getElementById('alFlash');if(!f){f=document.createElement('div');f.id='alFlash';document.body.appendChild(f);}f.classList.remove('go');void f.offsetWidth;f.classList.add('go');}
+let HAP=null;function haptic(n){if(S.settings.haptic===false)return;n=n||1;try{if(navigator.vibrate){navigator.vibrate(n>1?[160,90,160]:25);return;}}catch(e){}
+ try{if(!HAP){const l=document.createElement('label');l.className='hap';l.setAttribute('aria-hidden','true');const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);l.addEventListener('click',e=>e.stopPropagation());HAP=l;}
+  let k=0;const go=()=>{HAP.click();if(++k<n)setTimeout(go,150);};go();}catch(e){}}
+beep=function(){alFlash();haptic(2);if(!S.settings.sound)return;
+ if(S.settings.ringSilent!==false&&AL.el&&AL.primed){alSession('playback');const el=AL.el;el.muted=false;el.volume=1;try{el.currentTime=0;}catch(e){}clearTimeout(AL.t);AL.t=setTimeout(()=>alSession('auto'),1800);
+  const p=el.play();if(p&&p.catch)p.catch(()=>{alSession('auto');alWeb();});return;}
+ alSession(S.settings.ringSilent===false?'ambient':'auto');alWeb();};
+{const c0=A.ckSet;A.ckSet=(el,e)=>{const row=el&&el.closest&&el.closest('.set');const was=!!(row&&row.classList.contains('done'));c0(el,e);try{if(row&&!was&&row.classList.contains('done'))haptic(1);}catch(_){}};}
+/* ⋯ Workout settings: alarm options, test button, time cap */
+{const w0=A.wset;A.wset=()=>{w0();try{const sh=$('#sheet');const st=S.settings;const snd=sh.querySelector('[data-ws="sound"]');const r0=snd&&snd.closest('.lrow');if(!r0)return;
+  const row=(t,sub,k)=>`<div class="lrow"><div class="ic">${IC.bolt}</div><div class="grow"><div style="font-weight:650">${t}</div>${sub?`<div class="dim" style="font-size:12.5px">${sub}</div>`:''}</div><button class="toggle ${st[k]!==false?'on':''}" data-ws2="${k}" aria-label="${t}"></button></div>`;
+  r0.insertAdjacentHTML('afterend',row('Ring on silent','Plays with the ringer off. May pause your music for a moment.','ringSilent')+row('Flash the screen','When rest ends','flash')+row('Haptic taps','When you log a set and when rest ends','haptic')+`<div class="lrow"><div class="ic">${IC.play}</div><div class="grow" style="font-weight:650">Rest alarm</div><button class="btn btn-sm btn-ghost" id="alTest">Test it</button></div>`);
+  const card=sh.querySelector('.card');if(card)card.insertAdjacentHTML('beforebegin',`<button class="card cap-row" id="capGo"><span class="ic">${IC.timer}</span><span class="grow"><b>Time cap</b><span class="dim">Short on time? Fit today into it</span></span>${IC.right||''}</button>`);
+  sh.querySelectorAll('[data-ws2]').forEach(b=>b.onclick=()=>{const k=b.dataset.ws2;st[k]=st[k]===false;b.classList.toggle('on',st[k]!==false);save();});
+  const tb=$('#alTest',sh);if(tb)tb.onclick=()=>{alUnlock();setTimeout(()=>beep(),120);};
+  const cg=$('#capGo',sh);if(cg)cg.onclick=()=>{closeSheet();setTimeout(A.capOpen,260);};}catch(e){}};}
+
+NEWSV.unshift({v:'2026.12.29',items:[
+ ['Pair from the workout','Tap Pair with next on an exercise’s rest line to superset it with the one after. Unpair splits it again. Both have Undo.','goTrain'],
+ ['Time cap','Short on time? Pick how long you have. It trims sets from the last exercises, keeps priority muscles full, and pairs moves that don’t compete. Today only.','capOpen'],
+ ['Rest alarm that rings','The rest alarm now plays with your iPhone on silent, flashes the screen, and taps. Test it in ⋯ Workout settings.','wset']]});
+
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}});</script>
 </body>
